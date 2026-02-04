@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mini MP3 Player</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  background:linear-gradient(135deg,#1e1e2f,#3a3a6a);
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-family:'Poppins',sans-serif;
+  color:#fff;
+}
+
+.player{
+  width:320px;
+  background:#111;
+  border-radius:20px;
+  padding:20px;
+  box-shadow:0 20px 40px rgba(0,0,0,.5);
+}
+
+.cover{
+  width:100%;
+  height:180px;
+  border-radius:15px;
+  overflow:hidden;
+}
+
+.cover img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.song-title{
+  text-align:center;
+  margin:15px 0 5px;
+  font-weight:600;
+}
+
+.artist{
+  text-align:center;
+  font-size:13px;
+  color:#aaa;
+}
+
+.progress{
+  width:100%;
+  height:5px;
+  background:#333;
+  border-radius:5px;
+  margin:15px 0;
+  cursor:pointer;
+}
+
+.progress-bar{
+  width:0%;
+  height:100%;
+  background:#ff5f6d;
+  border-radius:5px;
+}
+
+.controls{
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  margin-top:15px;
+}
+
+button{
+  background:none;
+  border:none;
+  color:white;
+  font-size:20px;
+  cursor:pointer;
+  transition:.3s;
+}
+
+button:hover{
+  color:#ff5f6d;
+  transform:scale(1.2);
+}
+
+.play{
+  font-size:30px;
+}
+
+.playlist{
+  margin-top:15px;
+  max-height:150px;
+  overflow:auto;
+}
+
+.playlist div{
+  padding:8px;
+  border-bottom:1px solid #222;
+  cursor:pointer;
+  font-size:14px;
+}
+
+.playlist div:hover{
+  background:#222;
+}
+
+.active{
+  color:#ff5f6d;
+}
+</style>
+</head>
+
+<body>
+
+<div class="player">
+  <div class="cover">
+    <img id="coverImg" src="1.jpg">
+  </div>
+
+  <div class="song-title" id="title">Song 1</div>
+  <div class="artist">Mini MP3 Player</div>
+
+  <div class="progress" onclick="setProgress(event)">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <div class="controls">
+    <button onclick="prevSong()">⏮</button>
+    <button class="play" onclick="togglePlay()">▶</button>
+    <button onclick="nextSong()">⏭</button>
+  </div>
+
+  <div class="playlist" id="playlist"></div>
+</div>
+
+<audio id="audio"></audio>
+
+<script>
+const songs = [
+  {title:"Song 1", file:"1.mp3", img:"10.jpeg"},
+  {title:"Song 2", file:"2.mp3", img:"12.jpeg"},
+  {title:"Song 3", file:"3.mp3", img:"13.jpeg"},
+  {title:"Song 4", file:"4.mp3", img:"14.jpeg"},
+  {title:"Song 5", file:"5.mp3", img:"15.jpeg"},
+  {title:"Song 6", file:"6.mp3", img:"16.jpeg"},
+];
+
+let current = 0;
+const audio = document.getElementById("audio");
+const title = document.getElementById("title");
+const playBtn = document.querySelector(".play");
+const progressBar = document.getElementById("progressBar");
+const playlist = document.getElementById("playlist");
+const coverImg = document.getElementById("coverImg");
+
+function loadSong(index){
+  current = index;
+  audio.src = songs[index].file;
+  title.innerText = songs[index].title;
+  coverImg.src = songs[index].img;
+  updatePlaylist();
+}
+
+function togglePlay(){
+  if(audio.paused){
+    audio.play();
+    playBtn.innerText = "⏸";
+  }else{
+    audio.pause();
+    playBtn.innerText = "▶";
+  }
+}
+
+function nextSong(){
+  current = (current + 1) % songs.length;
+  loadSong(current);
+  audio.play();
+  playBtn.innerText = "⏸";
+}
+
+function prevSong(){
+  current = (current - 1 + songs.length) % songs.length;
+  loadSong(current);
+  audio.play();
+  playBtn.innerText = "⏸";
+}
+
+audio.addEventListener("timeupdate",()=>{
+  if(audio.duration){
+    const percent = (audio.currentTime / audio.duration) * 100;
+    progressBar.style.width = percent + "%";
+  }
+});
+
+function setProgress(e){
+  const width = e.target.clientWidth;
+  const clickX = e.offsetX;
+  audio.currentTime = (clickX / width) * audio.duration;
+}
+
+function updatePlaylist(){
+  playlist.innerHTML = "";
+  songs.forEach((song,index)=>{
+    const div = document.createElement("div");
+    div.innerText = song.title;
+    if(index === current) div.classList.add("active");
+    div.onclick = ()=>{
+      loadSong(index);
+      audio.play();
+      playBtn.innerText="⏸";
+    };
+    playlist.appendChild(div);
+  });
+}
+
+audio.addEventListener("ended", nextSong);
+
+loadSong(0);
+</script>
+
+</body>
+</html>
